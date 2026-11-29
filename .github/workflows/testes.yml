@@ -1,12 +1,17 @@
-name: Testes ATDD
+name: Testes da EvoluIA
 
 on:
   push:
   pull_request:
 
 jobs:
-  testes:
+  java:
+    name: Testes ${{ matrix.servico }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        servico: [core, gateway]
 
     steps:
       - name: Baixar o codigo do repositorio
@@ -19,24 +24,14 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Liberar execucao do Maven Wrapper
-        run: chmod +x ./mvnw
-
       - name: Rodar os testes
-        run: ./mvnw -B test
+        working-directory: ${{ matrix.servico }}
+        run: mvn -B test
 
       - name: Guardar o relatorio dos testes
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: relatorio-testes-${{ github.run_number }}
-          path: target/surefire-reports/
-          if-no-files-found: ignore
-
-      - name: Guardar o relatorio de cobertura JaCoCo
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cobertura-jacoco-${{ github.run_number }}
-          path: target/site/jacoco/
+          name: relatorio-${{ matrix.servico }}-${{ github.run_number }}
+          path: ${{ matrix.servico }}/target/surefire-reports/
           if-no-files-found: ignore

@@ -1,6 +1,6 @@
 # Jobs versionados: um pipeline por componente (decisao do ADR-006)
 jenkins:
-  systemMessage: "AC2 - B1 Architecture Lab (Grupo 7)"
+  systemMessage: "AF - EvoluIA (Grupo 7)"
   securityRealm:
     local:
       allowsSignup: false
@@ -10,13 +10,13 @@ jenkins:
   authorizationStrategy: loggedInUsersCanDoAnything
 jobs:
   - script: >
-      ['core': 'Jenkinsfile', 'ia-service': 'ia-service/Jenkinsfile'].each { nome, arquivo ->
+      ['core': 'core/Jenkinsfile', 'ia-service': 'ia-service/Jenkinsfile'].each { nome, arquivo ->
         pipelineJob(nome) {
           definition {
             cpsScm {
               scm {
                 git {
-                  remote { url('https://github.com/malcantara-dev/devops-ac2-architecture-lab.git') }
+                  remote { url('https://github.com/malcantara-dev/devops-af-evoluia.git') }
                   branch('*/main')
                 }
               }
