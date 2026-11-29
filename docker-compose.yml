@@ -185,6 +185,19 @@ services:
     networks:
       - app_net
 
+  # RNF01: teste de carga opcional (nao sobe no up): docker compose --profile carga run --rm carga
+  carga:
+    build: ./carga
+    profiles: ["carga"]
+    environment:
+      GATEWAY_URL: http://gateway:8080
+      USUARIOS: "300"
+      DURACAO_SEGUNDOS: "30"
+    depends_on:
+      - gateway
+    networks:
+      - app_net
+
   # Broker de mensagens: notificacoes (AC2) e treinamento de modelos (AF)
   rabbitmq:
     image: rabbitmq:3.13-management
