@@ -14,6 +14,11 @@ spring:
               uri: ${CORE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/usuarios/**,/api/cursos/**,/api/matriculas/**,/api/ranking/**,/api/recomendacoes/**,/api/iot/**,/api/usuarios,/api/cursos,/api/matriculas,/api/ranking
+            # RF02: avaliacao e classificacao de competencias (servico de IA com escala propria)
+            - id: competencia
+              uri: ${COMPETENCIA_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/competencias/**
 
 management:
   endpoints:

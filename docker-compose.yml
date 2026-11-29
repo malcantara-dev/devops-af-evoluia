@@ -57,8 +57,10 @@ services:
     environment:
       JAVA_OPTS: "-Xms64m -Xmx256m"
       CORE_URL: http://core:8080
+      COMPETENCIA_URL: http://competencia-service:8082
     depends_on:
       - core
+      - competencia-service
     ports:
       - "8080:8080"
     networks:
@@ -90,6 +92,24 @@ services:
   ia-service:
     build: ./ia-service
     restart: unless-stopped
+    networks:
+      - app_net
+
+  # RF02: avaliacao de competencias (Spring Boot, hexagonal) -> ml-service por REST
+  competencia-service:
+    build: ./competencia-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    environment:
+      JAVA_OPTS: "-Xms64m -Xmx320m"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gamificacao_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      ML_URL: http://ml-service:8000
     networks:
       - app_net
 
