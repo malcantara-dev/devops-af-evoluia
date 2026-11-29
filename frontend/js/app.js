@@ -4,7 +4,8 @@ const { createApp } = Vue;
 const ABAS = [
     { id: 'cadastros', titulo: 'Colaboradores e cursos' },
     { id: 'competencias', titulo: 'Avaliação de competências' },
-    { id: 'treinamentos', titulo: 'Treinamentos do modelo' }
+    { id: 'treinamentos', titulo: 'Treinamentos do modelo' },
+    { id: 'recomendacao', titulo: 'Recomendação (RAG)' }
 ];
 
 const app = createApp({
@@ -27,4 +28,5 @@ const app = createApp({
 app.component('cadastros', Cadastros);
 app.component('competencias', Competencias);
 app.component('treinamentos', Treinamentos);
+app.component('recomendacao', Recomendacao);
 app.mount('#app');
