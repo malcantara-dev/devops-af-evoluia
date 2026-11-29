@@ -17,6 +17,7 @@ public class FilasTreinamentoConfig {
 
     public static final String FILA_SOLICITACOES = "ml.treinamento.solicitacoes";
     public static final String FILA_SOLICITACOES_DLQ = "ml.treinamento.solicitacoes.dlq";
+    public static final String FILA_EVENTOS = "ml.treinamento.eventos";
 
     @Bean
     Queue filaSolicitacoesDeTreinamento() {
@@ -30,6 +31,12 @@ public class FilasTreinamentoConfig {
     @Bean
     Queue filaSolicitacoesDeTreinamentoDlq() {
         return QueueBuilder.durable(FILA_SOLICITACOES_DLQ).build();
+    }
+
+    /** RF05: o worker publica aqui o andamento de cada treino (EM_TREINAMENTO, CONCLUIDA, FALHOU). */
+    @Bean
+    Queue filaEventosDeTreinamento() {
+        return QueueBuilder.durable(FILA_EVENTOS).build();
     }
 
     @Bean

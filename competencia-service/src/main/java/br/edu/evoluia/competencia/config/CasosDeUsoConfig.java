@@ -1,7 +1,6 @@
 package br.edu.evoluia.competencia.config;
 
 import br.edu.evoluia.competencia.application.port.in.ClassificarCompetenciaUseCase;
-import br.edu.evoluia.competencia.application.port.in.SolicitarTreinamentoUseCase;
 import br.edu.evoluia.competencia.application.port.out.AvaliacaoRepositorioPort;
 import br.edu.evoluia.competencia.application.port.out.ClassificadorDeCompetenciaPort;
 import br.edu.evoluia.competencia.application.port.out.PublicadorDeTreinamentoPort;
@@ -31,8 +30,8 @@ public class CasosDeUsoConfig {
     }
 
     @Bean
-    SolicitarTreinamentoUseCase solicitarTreinamento(SolicitacaoTreinamentoRepositorioPort repositorio,
-                                                     PublicadorDeTreinamentoPort publicador, Clock relogio) {
+    TreinamentoService treinamento(SolicitacaoTreinamentoRepositorioPort repositorio,
+                                   PublicadorDeTreinamentoPort publicador, Clock relogio) {
         return new TreinamentoService(repositorio, publicador, relogio);
     }
 }

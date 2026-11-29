@@ -34,6 +34,19 @@ public class SolicitacaoTreinamentoEntity {
     private StatusTreinamento status;
 
     private int tentativasDePublicacao;
+    private int progresso;
+
+    @Column(length = 120)
+    private String etapaAtual;
+
+    @Column(length = 40)
+    private String versaoModelo;
+
+    private Double acuracia;
+    private Double f1Macro;
+
+    @Column(length = 500)
+    private String mensagem;
 
     protected SolicitacaoTreinamentoEntity() {
     }
@@ -57,4 +70,16 @@ public class SolicitacaoTreinamentoEntity {
     public void setStatus(StatusTreinamento status) { this.status = status; }
     public int getTentativasDePublicacao() { return tentativasDePublicacao; }
     public void setTentativasDePublicacao(int v) { this.tentativasDePublicacao = v; }
+    public int getProgresso() { return progresso; }
+    public void setProgresso(int progresso) { this.progresso = progresso; }
+    public String getEtapaAtual() { return etapaAtual; }
+    public void setEtapaAtual(String etapaAtual) { this.etapaAtual = etapaAtual; }
+    public String getVersaoModelo() { return versaoModelo; }
+    public void setVersaoModelo(String versaoModelo) { this.versaoModelo = versaoModelo; }
+    public Double getAcuracia() { return acuracia; }
+    public void setAcuracia(Double acuracia) { this.acuracia = acuracia; }
+    public Double getF1Macro() { return f1Macro; }
+    public void setF1Macro(Double f1Macro) { this.f1Macro = f1Macro; }
+    public String getMensagem() { return mensagem; }
+    public void setMensagem(String mensagem) { this.mensagem = mensagem; }
 }

@@ -13,6 +13,10 @@ spring:
     connection-timeout: 2s
     # Publisher confirms: so marcamos NA_FILA depois que o broker confirmou que guardou a mensagem.
     publisher-confirm-type: simple
+    listener:
+      simple:
+        # Evento que nao da para processar e descartado, nao volta para a fila em loop.
+        default-requeue-rejected: false
   jpa:
     open-in-view: false
     hibernate:

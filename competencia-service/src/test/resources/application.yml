@@ -10,6 +10,11 @@ spring:
       hibernate.default_schema: competencia
       hibernate.hbm2ddl.create_namespaces: true
 
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+
 treinamento:
   republicador:
     ativo: false

@@ -1,8 +1,10 @@
 package br.edu.evoluia.competencia.application.service;
 
+import br.edu.evoluia.competencia.application.port.in.AcompanharTreinamentoUseCase;
 import br.edu.evoluia.competencia.application.port.in.SolicitarTreinamentoUseCase;
 import br.edu.evoluia.competencia.application.port.out.PublicadorDeTreinamentoPort;
 import br.edu.evoluia.competencia.application.port.out.SolicitacaoTreinamentoRepositorioPort;
+import br.edu.evoluia.competencia.domain.EventoTreinamento;
 import br.edu.evoluia.competencia.domain.SolicitacaoTreinamento;
 
 import java.time.Clock;
@@ -14,8 +16,9 @@ import java.util.UUID;
  * Caso de uso do RNF02 com o padrao Outbox: 1) grava a solicitacao; 2) tenta publicar no broker;
  * 3) se o broker nao confirmar, a solicitacao fica RECEBIDA e o republicador tenta de novo depois.
  * O ML pode estar fora do ar o tempo todo: a mensagem fica duravel na fila esperando o worker.
+ * Tambem registra o andamento informado pelo worker (RF05).
  */
-public class TreinamentoService implements SolicitarTreinamentoUseCase {
+public class TreinamentoService implements SolicitarTreinamentoUseCase, AcompanharTreinamentoUseCase {
 
     static final int SEMENTE_PADRAO = 42;
 
@@ -58,11 +61,22 @@ public class TreinamentoService implements SolicitarTreinamentoUseCase {
         return repositorio.buscar(id);
     }
 
-    private SolicitacaoTreinamento tentarPublicar(SolicitacaoTreinamento solicitacao) {
-        solicitacao.registrarTentativaDePublicacao(relogio.instant());
-        if (publicador.publicar(solicitacao)) {
-            solicitacao.marcarNaFila(relogio.instant());
+    @Override
+    public boolean registrarEvento(EventoTreinamento evento) {
+        Optional<SolicitacaoTreinamento> solicitacao = repositorio.buscar(evento.jobId());
+        if (solicitacao.isEmpty() || !solicitacao.get().aplicar(evento)) {
+            return false;
         }
-        return repositorio.salvar(solicitacao);
+        repositorio.salvarAndamento(solicitacao.get());
+        return true;
+    }
+
+    private SolicitacaoTreinamento tentarPublicar(SolicitacaoTreinamento solicitacao) {
+        repositorio.registrarTentativa(solicitacao.getId(), relogio.instant());
+        if (publicador.publicar(solicitacao)) {
+            // So muda para NA_FILA se ainda estiver RECEBIDA: o worker pode ter sido mais rapido.
+            repositorio.marcarNaFila(solicitacao.getId(), relogio.instant());
+        }
+        return repositorio.buscar(solicitacao.getId()).orElseThrow();
     }
 }
