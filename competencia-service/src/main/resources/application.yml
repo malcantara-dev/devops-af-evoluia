@@ -1,0 +1,31 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: competencia-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/gamificacao_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      # Banco logico por servico: o competencia-service so enxerga o proprio schema.
+      hibernate.default_schema: competencia
+      hibernate.hbm2ddl.create_namespaces: true
+
+ml:
+  url: ${ML_URL:http://localhost:8000}
+  timeout-ms: ${ML_TIMEOUT_MS:1500}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: competencia-service
