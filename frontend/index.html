@@ -17,24 +17,36 @@
                 <small>Plataforma inteligente de educação corporativa</small>
             </div>
         </div>
+        <div v-if="usuario" class="marca">
+            <div style="text-align:right">
+                <strong>{{ usuario.nome }}</strong>
+                <small>{{ usuario.papel }}<span v-if="usuario.colaboradorId"> · colaborador #{{ usuario.colaboradorId }}</span></small>
+            </div>
+            <button class="secundario" @click="sair">Sair</button>
+        </div>
     </header>
 
-    <nav class="abas">
-        <button v-for="aba in abasVisiveis" :key="aba.id"
-                :class="{ ativa: abaAtual === aba.id }" @click="abaAtual = aba.id">
-            {{ aba.titulo }}
-        </button>
-    </nav>
+    <login v-if="!usuario" @entrou="entrou"></login>
 
-    <main class="conteudo">
-        <p v-if="mensagem" class="aviso" :class="{ erro: mensagemErro }">{{ mensagem }}</p>
-        <component :is="abaAtual" @mensagem="mostrarMensagem"></component>
-    </main>
+    <template v-else>
+        <nav class="abas">
+            <button v-for="aba in abasVisiveis" :key="aba.id"
+                    :class="{ ativa: abaAtual === aba.id }" @click="abaAtual = aba.id">
+                {{ aba.titulo }}
+            </button>
+        </nav>
+
+        <main class="conteudo">
+            <p v-if="mensagem" class="aviso" :class="{ erro: mensagemErro }">{{ mensagem }}</p>
+            <component :is="abaAtual" @mensagem="mostrarMensagem"></component>
+        </main>
+    </template>
 
     <footer class="rodape">Grupo 7 · DevOps e QA · Front-end → Nginx → Spring Cloud Gateway → serviços</footer>
 </div>
 
 <script src="/js/api.js"></script>
+<script src="/js/modulos/login.js"></script>
 <script src="/js/modulos/cadastros.js"></script>
 <script src="/js/modulos/competencias.js"></script>
 <script src="/js/modulos/treinamentos.js"></script>

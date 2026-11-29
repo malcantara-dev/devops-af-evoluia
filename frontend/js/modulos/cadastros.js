@@ -2,7 +2,7 @@
 const Cadastros = {
     emits: ['mensagem'],
     data() {
-        return { colaboradores: [], cursos: [], novoColaborador: '', novoCurso: '' };
+        return { gestor: api.ehGestor(), colaboradores: [], cursos: [], novoColaborador: '', novoCurso: '' };
     },
     mounted() { this.carregar(); },
     methods: {
@@ -34,8 +34,8 @@ const Cadastros = {
     <section class="grade">
         <article class="cartao">
             <h2>Colaboradores</h2>
-            <p class="dica">Cadastro e consulta (RF01), atendidos pelo Core.</p>
-            <div class="linha">
+            <p class="dica">Cadastro e consulta (RF01), atendidos pelo Core. Cadastrar é exclusivo do gestor.</p>
+            <div class="linha" v-if="gestor">
                 <input v-model="novoColaborador" placeholder="Nome do colaborador">
                 <button @click="criarColaborador">Cadastrar</button>
             </div>
@@ -52,7 +52,7 @@ const Cadastros = {
         <article class="cartao">
             <h2>Cursos</h2>
             <p class="dica">Catálogo usado também pelo RAG e pelo agente.</p>
-            <div class="linha">
+            <div class="linha" v-if="gestor">
                 <input v-model="novoCurso" placeholder="Título do curso">
                 <button @click="criarCurso">Cadastrar</button>
             </div>
