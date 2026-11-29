@@ -25,6 +25,37 @@ spring:
               predicates:
                 - Path=/api/orientacao/**
 
+# RNF03: autenticacao JWT (HS256) emitida e validada pelo gateway.
+# Usuarios de DEMONSTRACAO; as senhas ficam so como hash BCrypt (veja o README).
+seguranca:
+  jwt-segredo: ${JWT_SEGREDO:evoluia-segredo-de-desenvolvimento-troque-em-producao}
+  validade-token: 8h
+  usuarios:
+    - login: ana
+      nome: Ana Souza
+      papel: COLABORADOR
+      colaborador-id: 1
+      senha-hash: "$2a$10$i9vru1NFM3X7SGcY4Lqr6e6a7TvWKtYmoYXow4AksvJRCIULaSXLS"
+    - login: bruno
+      nome: Bruno Lima
+      papel: COLABORADOR
+      colaborador-id: 2
+      senha-hash: "$2a$10$T454zK60Yxzo4tdI1HQquuLP89.ymvrXYjNrY64hi6krXxy1afMzm"
+    - login: carla
+      nome: Carla Mendes
+      papel: COLABORADOR
+      colaborador-id: 3
+      senha-hash: "$2a$10$9h8uWaYit8hqimOXN1ZTLOsipQjrkiiYxHPr8AC5Agk8nVQXkjds2"
+    - login: diego
+      nome: Diego Rocha
+      papel: COLABORADOR
+      colaborador-id: 4
+      senha-hash: "$2a$10$6oXvZ0Jx9e1LfZkUPfs2aOup3ohCJjS4ex3j8QIWAxnSsGnQKH/4u"
+    - login: gestor
+      nome: Gestora de Desenvolvimento
+      papel: GESTOR
+      senha-hash: "$2a$10$keiB7kQ06Bod8jdf05Xq9.zK1UWb.UgdiuyBGqGT9m3DkF2PHORQq"
+
 management:
   endpoints:
     web:

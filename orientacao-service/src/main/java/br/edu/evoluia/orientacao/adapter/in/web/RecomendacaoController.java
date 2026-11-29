@@ -1,6 +1,7 @@
 package br.edu.evoluia.orientacao.adapter.in.web;
 
 import br.edu.evoluia.orientacao.application.port.in.RecomendarCursosUseCase;
+import br.edu.evoluia.orientacao.application.seguranca.Identidade;
 import br.edu.evoluia.orientacao.domain.Recomendacao;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -24,7 +25,8 @@ public class RecomendacaoController {
     }
 
     @PostMapping("/recomendacoes")
-    public Recomendacao recomendar(@Valid @RequestBody PedidoRecomendacao pedido) {
+    public Recomendacao recomendar(Identidade quem, @Valid @RequestBody PedidoRecomendacao pedido) {
+        quem.exigirAcessoAo(pedido.colaboradorId());
         return casoDeUso.recomendar(pedido.colaboradorId(), pedido.objetivo());
     }
 }

@@ -3,12 +3,13 @@
 const Recomendacao = {
     emits: ['mensagem'],
     data() {
-        return { colaboradores: [], colaboradorId: '', objetivo: 'Quero trabalhar com microsserviços e mensageria', resultado: null, carregando: false };
+        return { gestor: api.ehGestor(), colaboradores: [], colaboradorId: '', objetivo: 'Quero trabalhar com microsserviços e mensageria', resultado: null, carregando: false };
     },
     async mounted() {
         try {
             this.colaboradores = await api.get('/api/usuarios');
             if (this.colaboradores.length) this.colaboradorId = this.colaboradores[0].id;
+            if (!this.gestor) this.colaboradorId = api.usuario.colaboradorId;
         } catch (e) { this.$emit('mensagem', e.message, true); }
     },
     methods: {
@@ -28,7 +29,7 @@ const Recomendacao = {
             <p class="dica">RF03 · recupera trechos dos documentos institucionais e gera a recomendação com Spring AI.</p>
             <div class="campos">
                 <label>Colaborador
-                    <select v-model="colaboradorId">
+                    <select v-model="colaboradorId" :disabled="!gestor">
                         <option v-for="c in colaboradores" :value="c.id">{{ c.id }} - {{ c.nome }}</option>
                     </select>
                 </label>

@@ -56,6 +56,8 @@ services:
     restart: unless-stopped
     environment:
       JAVA_OPTS: "-Xms64m -Xmx256m"
+      # RNF03: segredo do JWT (troque no .env fora do ambiente de demonstracao)
+      JWT_SEGREDO: ${JWT_SEGREDO:-evoluia-segredo-de-desenvolvimento-troque-em-producao}
       CORE_URL: http://core:8080
       COMPETENCIA_URL: http://competencia-service:8082
       ORIENTACAO_URL: http://orientacao-service:8083

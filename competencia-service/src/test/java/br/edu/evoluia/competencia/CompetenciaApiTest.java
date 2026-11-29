@@ -40,13 +40,13 @@ class CompetenciaApiTest {
         given(classificador.classificar(any())).willReturn(new Classificacao(NivelCompetencia.INTERMEDIARIO, 0.77,
                 Map.of("INTERMEDIARIO", 0.77, "AVANCADO", 0.2, "INICIANTE", 0.03), "v20261201"));
 
-        mvc.perform(post("/api/competencias/avaliacoes").contentType(MediaType.APPLICATION_JSON)
-                        .content(AVALIACAO.formatted(10)))
+        mvc.perform(post("/api/competencias/avaliacoes").headers(Cabecalhos.colaborador(10))
+                        .contentType(MediaType.APPLICATION_JSON).content(AVALIACAO.formatted(10)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.classificacao.nivel").value("INTERMEDIARIO"))
                 .andExpect(jsonPath("$.classificacao.versaoModelo").value("v20261201"));
 
-        mvc.perform(get("/api/competencias/colaboradores/10/nivel"))
+        mvc.perform(get("/api/competencias/colaboradores/10/nivel").headers(Cabecalhos.colaborador(10)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.colaboradorId").value(10))
                 .andExpect(jsonPath("$.classificacao.probabilidades.AVANCADO").value(0.2));
@@ -54,7 +54,8 @@ class CompetenciaApiTest {
 
     @Test
     void semAvaliacaoNaoHaNivel() throws Exception {
-        mvc.perform(get("/api/competencias/colaboradores/999/nivel")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/competencias/colaboradores/999/nivel").headers(Cabecalhos.gestor()))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -62,16 +63,30 @@ class CompetenciaApiTest {
         given(classificador.classificar(any()))
                 .willThrow(new ClassificadorIndisponivelException("Servico de ML indisponivel no momento", null));
 
-        mvc.perform(post("/api/competencias/avaliacoes").contentType(MediaType.APPLICATION_JSON)
-                        .content(AVALIACAO.formatted(11)))
+        mvc.perform(post("/api/competencias/avaliacoes").headers(Cabecalhos.gestor())
+                        .contentType(MediaType.APPLICATION_JSON).content(AVALIACAO.formatted(11)))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.mensagem").value("Servico de ML indisponivel no momento"));
     }
 
     @Test
+    void colaboradorNaoAvaliaNemConsultaOutroColaborador() throws Exception {
+        mvc.perform(post("/api/competencias/avaliacoes").headers(Cabecalhos.colaborador(1))
+                        .contentType(MediaType.APPLICATION_JSON).content(AVALIACAO.formatted(2)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/competencias/colaboradores/2/avaliacoes").headers(Cabecalhos.colaborador(1)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void semIdentidadeDoGatewayNaoAtende() throws Exception {
+        mvc.perform(get("/api/competencias/colaboradores/1/avaliacoes")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void validaOsCamposDaAvaliacao() throws Exception {
-        mvc.perform(post("/api/competencias/avaliacoes").contentType(MediaType.APPLICATION_JSON)
-                        .content(AVALIACAO.formatted(12).replace("8.2", "12")))
+        mvc.perform(post("/api/competencias/avaliacoes").headers(Cabecalhos.colaborador(12))
+                        .contentType(MediaType.APPLICATION_JSON).content(AVALIACAO.formatted(12).replace("8.2", "12")))
                 .andExpect(status().isBadRequest());
     }
 }

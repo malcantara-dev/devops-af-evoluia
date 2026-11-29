@@ -4,7 +4,7 @@ const Agente = {
     emits: ['mensagem'],
     data() {
         return {
-            colaboradores: [], colaboradorId: '', objetivo: 'Quero trabalhar com microsserviços e mensageria',
+            gestor: api.ehGestor(), colaboradores: [], colaboradorId: '', objetivo: 'Quero trabalhar com microsserviços e mensageria',
             escopos: [], consentimentos: [], sessao: null, acompanhamentos: [], carregando: false
         };
     },
@@ -14,6 +14,7 @@ const Agente = {
                 api.get('/api/usuarios'), api.get('/api/orientacao/agentes/ferramentas')]);
             this.colaboradores = colaboradores;
             if (colaboradores.length) this.colaboradorId = colaboradores[0].id;
+            if (!this.gestor) this.colaboradorId = api.usuario.colaboradorId;
             const vistos = {};
             ferramentas.forEach(f => { vistos[f.escopo] = { escopo: f.escopo, descricao: f.descricaoEscopo, escrita: f.alteraDados }; });
             this.escopos = Object.values(vistos);
@@ -63,7 +64,7 @@ const Agente = {
             <p class="dica">RF04 · o agente coordenador aciona os agentes de diagnóstico, recomendação e acompanhamento.</p>
             <div class="campos">
                 <label>Colaborador
-                    <select v-model="colaboradorId">
+                    <select v-model="colaboradorId" :disabled="!gestor">
                         <option v-for="c in colaboradores" :value="c.id">{{ c.id }} - {{ c.nome }}</option>
                     </select>
                 </label>

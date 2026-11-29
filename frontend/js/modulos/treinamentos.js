@@ -25,7 +25,7 @@ const Treinamentos = {
         },
         async solicitar() {
             try {
-                const criada = await api.post('/api/treinamentos', { solicitante: 'gestor', motivo: this.motivo });
+                const criada = await api.post('/api/treinamentos', { motivo: this.motivo });
                 this.$emit('mensagem', `Pedido aceito (202) com status ${criada.status}. O treino segue em segundo plano.`);
                 this.selecionada = criada;
                 await this.carregar();

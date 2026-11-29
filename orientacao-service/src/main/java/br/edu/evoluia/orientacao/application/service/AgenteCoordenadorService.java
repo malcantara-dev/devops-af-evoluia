@@ -7,6 +7,8 @@ import br.edu.evoluia.orientacao.application.port.out.MatriculasPort;
 import br.edu.evoluia.orientacao.application.port.out.MatriculasPort.MatriculaAtual;
 import br.edu.evoluia.orientacao.application.port.out.NivelCompetenciaPort;
 import br.edu.evoluia.orientacao.application.port.out.SessaoAgenteRepositorioPort;
+import br.edu.evoluia.orientacao.application.seguranca.GuardiaoDeFerramentas;
+import br.edu.evoluia.orientacao.application.seguranca.Identidade;
 import br.edu.evoluia.orientacao.application.service.PoliticaDeConsentimento.Decisao;
 import br.edu.evoluia.orientacao.domain.CursoRecomendado;
 import br.edu.evoluia.orientacao.domain.ModoGeracao;
@@ -54,35 +56,36 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
     private final RecomendarCursosUseCase rag;
     private final GeradorDeTextoPort llm;
     private final SessaoAgenteRepositorioPort repositorio;
-    private final PoliticaDeConsentimento politica;
+    private final GuardiaoDeFerramentas guardiao;
     private final Clock relogio;
 
     public AgenteCoordenadorService(NivelCompetenciaPort niveis, MatriculasPort matriculas, RecomendarCursosUseCase rag,
                                     GeradorDeTextoPort llm, SessaoAgenteRepositorioPort repositorio,
-                                    PoliticaDeConsentimento politica, Clock relogio) {
+                                    GuardiaoDeFerramentas guardiao, Clock relogio) {
         this.niveis = niveis;
         this.matriculas = matriculas;
         this.rag = rag;
         this.llm = llm;
         this.repositorio = repositorio;
-        this.politica = politica;
+        this.guardiao = guardiao;
         this.relogio = relogio;
     }
 
     @Override
-    public SessaoAgente iniciarSessao(Long colaboradorId, String objetivo, Set<Escopo> consentimentos) {
+    public SessaoAgente iniciarSessao(Identidade quem, Long colaboradorId, String objetivo, Set<Escopo> consentimentos) {
+        quem.exigirAcessoAo(colaboradorId);
         SessaoAgente sessao = SessaoAgente.iniciar(colaboradorId, objetivo, consentimentos, relogio.instant());
 
         // Agente de DIAGNOSTICO
-        String nivel = ler(sessao, Ferramenta.CONSULTAR_NIVEL_COMPETENCIA, Map.of(),
+        String nivel = ler(quem, sessao, Ferramenta.CONSULTAR_NIVEL_COMPETENCIA, Map.of(),
                 "Entender o ponto de partida do colaborador",
                 () -> niveis.nivelAtual(colaboradorId).orElse("NAO_AVALIADO"), n -> "Nivel atual: " + n);
-        List<MatriculaAtual> atuais = ler(sessao, Ferramenta.CONSULTAR_MATRICULAS, Map.of(),
+        List<MatriculaAtual> atuais = ler(quem, sessao, Ferramenta.CONSULTAR_MATRICULAS, Map.of(),
                 "Evitar recomendar o que ja esta em andamento",
                 () -> matriculas.listar(colaboradorId), m -> m.size() + " matricula(s) encontrada(s)");
 
         // Agente de RECOMENDACAO
-        Recomendacao recomendacao = ler(sessao, Ferramenta.RECOMENDAR_CURSOS_RAG, Map.of("objetivo", sessao.getObjetivo()),
+        Recomendacao recomendacao = ler(quem, sessao, Ferramenta.RECOMENDAR_CURSOS_RAG, Map.of("objetivo", sessao.getObjetivo()),
                 "Buscar nos documentos institucionais o que estudar",
                 () -> rag.recomendar(colaboradorId, sessao.getObjetivo()),
                 r -> r.cursos().stream().map(CursoRecomendado::titulo).collect(Collectors.joining("; ", "Recomendados: ", "")));
@@ -103,7 +106,7 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
         if (plano == null) {
             acoes = acoesPadrao(candidatos, atuais);
         }
-        acoes.forEach(acao -> propor(sessao, acao, candidatos));
+        acoes.forEach(acao -> propor(quem, sessao, acao, candidatos));
 
         String mensagem = plano != null && plano.mensagemAoColaborador() != null
                 ? plano.mensagemAoColaborador()
@@ -113,48 +116,59 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
     }
 
     @Override
-    public SessaoAgente buscar(UUID sessaoId) {
-        return repositorio.buscar(sessaoId)
+    public SessaoAgente buscar(Identidade quem, UUID sessaoId) {
+        SessaoAgente sessao = repositorio.buscar(sessaoId)
                 .orElseThrow(() -> new IllegalArgumentException("Sessao do agente nao encontrada"));
+        quem.exigirAcessoAo(sessao.getColaboradorId());
+        return sessao;
     }
 
     @Override
-    public List<SessaoAgente> sessoesDoColaborador(Long colaboradorId) {
+    public List<SessaoAgente> sessoesDoColaborador(Identidade quem, Long colaboradorId) {
+        quem.exigirAcessoAo(colaboradorId);
         return repositorio.listarPorColaborador(colaboradorId);
     }
 
     @Override
-    public SessaoAgente aprovar(UUID sessaoId, int numeroPasso) {
-        SessaoAgente sessao = buscar(sessaoId);
+    public SessaoAgente aprovar(Identidade quem, UUID sessaoId, int numeroPasso) {
+        SessaoAgente sessao = buscar(quem, sessaoId);
         PassoPlano passo = sessao.passo(numeroPasso);
+        guardiao.exigirDonoParaDecidir(quem, sessao, passo.getFerramenta());
         if (!passo.aguardandoAprovacao()) {
             throw new IllegalStateException("O passo " + numeroPasso + " nao esta aguardando aprovacao");
         }
         try {
             String resultado = executarEscrita(sessao, passo);
             sessao.decidir(numeroPasso, StatusPasso.APROVADO_E_EXECUTADO, resultado);
+            guardiao.registrarDecisaoHumana(quem, sessao, passo.getFerramenta(), "APROVADA_PELO_COLABORADOR", resultado);
         } catch (RuntimeException e) {
             sessao.decidir(numeroPasso, StatusPasso.FALHOU, "Falha ao executar: " + e.getMessage());
+            guardiao.registrarDecisaoHumana(quem, sessao, passo.getFerramenta(), "FALHOU", e.getMessage());
         }
         return repositorio.salvar(sessao);
     }
 
     @Override
-    public SessaoAgente rejeitar(UUID sessaoId, int numeroPasso) {
-        SessaoAgente sessao = buscar(sessaoId);
+    public SessaoAgente rejeitar(Identidade quem, UUID sessaoId, int numeroPasso) {
+        SessaoAgente sessao = buscar(quem, sessaoId);
+        PassoPlano passo = sessao.passo(numeroPasso);
+        guardiao.exigirDonoParaDecidir(quem, sessao, passo.getFerramenta());
         sessao.decidir(numeroPasso, StatusPasso.REJEITADO, "Rejeitado pelo colaborador; nada foi alterado");
+        guardiao.registrarDecisaoHumana(quem, sessao, passo.getFerramenta(), "REJEITADA_PELO_COLABORADOR",
+                "Nada foi alterado");
         return repositorio.salvar(sessao);
     }
 
     @Override
-    public List<Acompanhamento> acompanhamentos(Long colaboradorId) {
+    public List<Acompanhamento> acompanhamentos(Identidade quem, Long colaboradorId) {
+        quem.exigirAcessoAo(colaboradorId);
         return repositorio.acompanhamentosDoColaborador(colaboradorId);
     }
 
     /** Executa uma ferramenta de leitura se a politica permitir; registra o passo de qualquer forma. */
-    private <T> T ler(SessaoAgente sessao, Ferramenta ferramenta, Map<String, String> argumentos, String justificativa,
-                      Supplier<T> chamada, Function<T, String> resumo) {
-        PoliticaDeConsentimento.Resultado decisao = politica.avaliar(sessao, ferramenta);
+    private <T> T ler(Identidade quem, SessaoAgente sessao, Ferramenta ferramenta, Map<String, String> argumentos,
+                      String justificativa, Supplier<T> chamada, Function<T, String> resumo) {
+        PoliticaDeConsentimento.Resultado decisao = guardiao.avaliar(quem, sessao, ferramenta);
         if (decisao.decisao() != Decisao.PERMITIDA) {
             sessao.registrar(ferramenta, argumentos, justificativa, StatusPasso.BLOQUEADO, decisao.motivo());
             return null;
@@ -169,7 +183,8 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
         }
     }
 
-    private void propor(SessaoAgente sessao, PlanoDeAcoes.AcaoProposta acao, List<CursoRecomendado> candidatos) {
+    private void propor(Identidade quem, SessaoAgente sessao, PlanoDeAcoes.AcaoProposta acao,
+                        List<CursoRecomendado> candidatos) {
         Ferramenta ferramenta = Ferramenta.valueOf(acao.ferramenta());
         Map<String, String> argumentos = new LinkedHashMap<>();
         if (ferramenta == Ferramenta.MATRICULAR_EM_CURSO) {
@@ -181,7 +196,7 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
             argumentos.put("data", LocalDate.now(relogio).plusDays(dias).toString());
             argumentos.put("meta", acao.meta());
         }
-        PoliticaDeConsentimento.Resultado decisao = politica.avaliar(sessao, ferramenta);
+        PoliticaDeConsentimento.Resultado decisao = guardiao.avaliar(quem, sessao, ferramenta);
         StatusPasso status = decisao.decisao() == Decisao.NEGADA ? StatusPasso.BLOQUEADO : StatusPasso.AGUARDANDO_APROVACAO;
         sessao.registrar(ferramenta, argumentos, acao.justificativa(), status, decisao.motivo());
     }

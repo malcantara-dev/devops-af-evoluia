@@ -1,6 +1,7 @@
 package br.edu.evoluia.orientacao.adapter.in.web;
 
 import br.edu.evoluia.orientacao.application.ServicoIndisponivelException;
+import br.edu.evoluia.orientacao.application.seguranca.AcessoNegadoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -15,6 +16,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ServicoIndisponivelException.class)
     public ResponseEntity<Map<String, String>> indisponivel(ServicoIndisponivelException e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("mensagem", e.getMessage()));
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ResponseEntity<Map<String, String>> acessoNegado(AcessoNegadoException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("mensagem", e.getMessage()));
     }
 
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})

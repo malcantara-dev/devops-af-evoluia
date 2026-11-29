@@ -42,22 +42,25 @@ public class CompetenciaController {
 
     @PostMapping("/avaliacoes")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResultadoAvaliacao avaliar(@Valid @RequestBody AvaliacaoRequest pedido) {
+    public ResultadoAvaliacao avaliar(Identidade identidade, @Valid @RequestBody AvaliacaoRequest pedido) {
+        identidade.exigirAcessoAo(pedido.colaboradorId());
         return tempoDeClassificacao.record(() -> casoDeUso.classificar(pedido.colaboradorId(), pedido.paraDominio()));
     }
 
     @GetMapping("/colaboradores/{colaboradorId}/avaliacoes")
-    public List<ResultadoAvaliacao> historico(@PathVariable Long colaboradorId) {
+    public List<ResultadoAvaliacao> historico(Identidade identidade, @PathVariable Long colaboradorId) {
+        identidade.exigirAcessoAo(colaboradorId);
         return casoDeUso.historico(colaboradorId);
     }
 
     @GetMapping("/colaboradores/{colaboradorId}/nivel")
-    public ResponseEntity<ResultadoAvaliacao> nivelAtual(@PathVariable Long colaboradorId) {
+    public ResponseEntity<ResultadoAvaliacao> nivelAtual(Identidade identidade, @PathVariable Long colaboradorId) {
+        identidade.exigirAcessoAo(colaboradorId);
         return ResponseEntity.of(casoDeUso.nivelAtual(colaboradorId));
     }
 
     @GetMapping("/modelo")
-    public Map<String, Object> modelo() {
+    public Map<String, Object> modelo(Identidade identidade) {
         return classificador.modeloAtual();
     }
 }

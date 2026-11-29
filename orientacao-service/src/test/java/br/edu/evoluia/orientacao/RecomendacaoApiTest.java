@@ -55,8 +55,9 @@ class RecomendacaoApiTest {
         given(documentos.buscar(anyString(), anyInt())).willReturn(List.of(new TrechoDocumento("trilha-iniciante",
                 "Trilha de Fundamentos", "Ordem sugerida", "Comece por Fundamentos de Java e Orientação a Objetos.", 3.0)));
 
-        mvc.perform(post("/api/orientacao/recomendacoes").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"colaboradorId\":1,\"objetivo\":\"comecar na area\"}"))
+        mvc.perform(post("/api/orientacao/recomendacoes").header("X-Usuario-Login", "ana")
+                        .header("X-Usuario-Papel", "COLABORADOR").header("X-Colaborador-Id", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"colaboradorId\":1,\"objetivo\":\"comecar na area\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.modo").value("FALLBACK"))
                 .andExpect(jsonPath("$.nivel").value("INICIANTE"))
@@ -69,8 +70,17 @@ class RecomendacaoApiTest {
         given(documentos.buscar(anyString(), anyInt()))
                 .willThrow(new ServicoIndisponivelException("Base de documentos institucionais indisponivel", null));
 
-        mvc.perform(post("/api/orientacao/recomendacoes").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/orientacao/recomendacoes").header("X-Usuario-Login", "gestor")
+                        .header("X-Usuario-Papel", "GESTOR").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"colaboradorId\":1}"))
                 .andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void colaboradorNaoPedeRecomendacaoParaOutro() throws Exception {
+        mvc.perform(post("/api/orientacao/recomendacoes").header("X-Usuario-Login", "ana")
+                        .header("X-Usuario-Papel", "COLABORADOR").header("X-Colaborador-Id", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"colaboradorId\":2}"))
+                .andExpect(status().isForbidden());
     }
 }

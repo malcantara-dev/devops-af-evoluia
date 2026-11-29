@@ -1,6 +1,7 @@
 package br.edu.evoluia.orientacao.adapter.in.web;
 
 import br.edu.evoluia.orientacao.application.port.in.OrientarComAgenteUseCase;
+import br.edu.evoluia.orientacao.application.seguranca.Identidade;
 import br.edu.evoluia.orientacao.domain.agente.Acompanhamento;
 import br.edu.evoluia.orientacao.domain.agente.Escopo;
 import br.edu.evoluia.orientacao.domain.agente.Ferramenta;
@@ -50,33 +51,33 @@ public class AgenteController {
 
     @PostMapping("/agentes/sessoes")
     @ResponseStatus(HttpStatus.CREATED)
-    public SessaoAgente iniciar(@Valid @RequestBody PedidoSessao pedido) {
-        return casoDeUso.iniciarSessao(pedido.colaboradorId(), pedido.objetivo(),
+    public SessaoAgente iniciar(Identidade quem, @Valid @RequestBody PedidoSessao pedido) {
+        return casoDeUso.iniciarSessao(quem, pedido.colaboradorId(), pedido.objetivo(),
                 pedido.consentimentos() == null ? Set.of() : pedido.consentimentos());
     }
 
     @GetMapping("/agentes/sessoes")
-    public List<SessaoAgente> sessoes(@RequestParam Long colaboradorId) {
-        return casoDeUso.sessoesDoColaborador(colaboradorId);
+    public List<SessaoAgente> sessoes(Identidade quem, @RequestParam Long colaboradorId) {
+        return casoDeUso.sessoesDoColaborador(quem, colaboradorId);
     }
 
     @GetMapping("/agentes/sessoes/{id}")
-    public SessaoAgente sessao(@PathVariable UUID id) {
-        return casoDeUso.buscar(id);
+    public SessaoAgente sessao(Identidade quem, @PathVariable UUID id) {
+        return casoDeUso.buscar(quem, id);
     }
 
     @PostMapping("/agentes/sessoes/{id}/passos/{passo}/aprovar")
-    public SessaoAgente aprovar(@PathVariable UUID id, @PathVariable int passo) {
-        return casoDeUso.aprovar(id, passo);
+    public SessaoAgente aprovar(Identidade quem, @PathVariable UUID id, @PathVariable int passo) {
+        return casoDeUso.aprovar(quem, id, passo);
     }
 
     @PostMapping("/agentes/sessoes/{id}/passos/{passo}/rejeitar")
-    public SessaoAgente rejeitar(@PathVariable UUID id, @PathVariable int passo) {
-        return casoDeUso.rejeitar(id, passo);
+    public SessaoAgente rejeitar(Identidade quem, @PathVariable UUID id, @PathVariable int passo) {
+        return casoDeUso.rejeitar(quem, id, passo);
     }
 
     @GetMapping("/acompanhamentos")
-    public List<Acompanhamento> acompanhamentos(@RequestParam Long colaboradorId) {
-        return casoDeUso.acompanhamentos(colaboradorId);
+    public List<Acompanhamento> acompanhamentos(Identidade quem, @RequestParam Long colaboradorId) {
+        return casoDeUso.acompanhamentos(quem, colaboradorId);
     }
 }

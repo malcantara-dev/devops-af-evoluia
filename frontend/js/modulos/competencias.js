@@ -6,6 +6,7 @@ const Competencias = {
         return {
             colaboradores: [],
             colaboradorId: '',
+            gestor: api.ehGestor(),
             avaliacao: {
                 mesesExperiencia: 18, cursosConcluidos: 4, mediaAvaliacoes: 7.5, horasEstudoSemana: 5,
                 notaTesteTecnico: 60, conheceRest: true, conheceBancoDados: false
@@ -20,6 +21,8 @@ const Competencias = {
         try {
             this.colaboradores = await api.get('/api/usuarios');
             if (this.colaboradores.length && !this.colaboradorId) this.colaboradorId = this.colaboradores[0].id;
+            // RNF03: colaborador so avalia a si mesmo; o servico tambem confere pelo token.
+            if (!this.gestor) this.colaboradorId = api.usuario.colaboradorId;
             await Promise.all([this.carregarHistorico(), this.carregarModelo()]);
         } catch (e) { this.$emit('mensagem', e.message, true); }
     },
@@ -59,7 +62,7 @@ const Competencias = {
             <p class="dica">RF02 · o nível é classificado por Machine Learning (regressão logística no ml-service).</p>
             <div class="campos">
                 <label>Colaborador
-                    <select v-model="colaboradorId">
+                    <select v-model="colaboradorId" :disabled="!gestor">
                         <option v-for="c in colaboradores" :value="c.id">{{ c.id }} - {{ c.nome }}</option>
                     </select>
                 </label>
