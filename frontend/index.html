@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EvoluIA - Educação Corporativa Inteligente</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+</head>
+<body>
+<div id="app">
+    <header class="topo">
+        <div class="marca">
+            <span class="logo">E</span>
+            <div>
+                <strong>EvoluIA</strong>
+                <small>Plataforma inteligente de educação corporativa</small>
+            </div>
+        </div>
+    </header>
+
+    <nav class="abas">
+        <button v-for="aba in abasVisiveis" :key="aba.id"
+                :class="{ ativa: abaAtual === aba.id }" @click="abaAtual = aba.id">
+            {{ aba.titulo }}
+        </button>
+    </nav>
+
+    <main class="conteudo">
+        <p v-if="mensagem" class="aviso" :class="{ erro: mensagemErro }">{{ mensagem }}</p>
+        <component :is="abaAtual" @mensagem="mostrarMensagem"></component>
+    </main>
+
+    <footer class="rodape">Grupo 7 · DevOps e QA · Front-end → Nginx → Spring Cloud Gateway → serviços</footer>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/modulos/cadastros.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

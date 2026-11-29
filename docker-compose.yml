@@ -1,14 +1,14 @@
+# EvoluIA - toda a aplicacao sobe com um unico comando: docker compose up --build
+# Portas publicadas: so o que uma pessoa usa (front, gateway e paineis de operacao).
+# Os servicos de negocio ficam na rede interna e so sao alcancados pelo gateway.
 services:
   postgres:
     image: postgres:16
-    container_name: gamificacao-postgres
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_DB: gamificacao_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,8 +22,7 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4:9
-    container_name: gamificacao-pgadmin
-    restart: always
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,14 +37,44 @@ services:
     networks:
       - app_net
 
-  app:
-    build: .
-    container_name: gamificacao-app
-    restart: always
+  # Front-end (Nginx): repassa /api/ para o gateway
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: gateway:8080
+    depends_on:
+      - gateway
+    ports:
+      - "3000:80"
+    networks:
+      - app_net
+
+  # Spring Cloud Gateway: ponto unico de entrada da API
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-Xms64m -Xmx256m"
+      CORE_URL: http://core:8080
+    depends_on:
+      - core
+    ports:
+      - "8080:8080"
+    networks:
+      - app_net
+
+  # Core: monolito modular herdado da AC1/AC2 (cadastro, matricula, gamificacao, ranking)
+  core:
+    build: ./core
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     environment:
+      JAVA_OPTS: "-Xms64m -Xmx384m"
       SPRING_PROFILES_ACTIVE: postgres
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gamificacao_db
       SPRING_DATASOURCE_USERNAME: postgres
@@ -54,47 +83,47 @@ services:
       SPRING_RABBITMQ_HOST: rabbitmq
       NOTIFICACAO_MODO: async
       NOTIFICACAO_WORKER_URL: http://notificacao-worker:8001
-    ports:
-      - "8080:8080"
     networks:
       - app_net
 
-  # Desafio 3: fronteira de IA em Python, com deploy e escala proprios
+  # Desafio 3 (AC2): fronteira de IA em Python
   ia-service:
     build: ./ia-service
-    container_name: gamificacao-ia
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     networks:
       - app_net
 
-  # Desafio 4: broker para os eventos que podem ser eventuais (notificacao)
+  # Broker de mensagens: notificacoes (AC2) e treinamento de modelos (AF)
   rabbitmq:
     image: rabbitmq:3.13-management
-    container_name: gamificacao-rabbitmq
     restart: unless-stopped
     ports:
-      - "5672:5672"
       - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
     networks:
       - app_net
 
   notificacao-worker:
     build: ./notificacao-worker
-    container_name: gamificacao-notificacao
     restart: unless-stopped
     environment:
       RABBITMQ_HOST: rabbitmq
     depends_on:
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
     networks:
       - app_net
 
-  # Desafio 5: broker MQTT para dispositivos com conexao instavel
+  # Desafio 5 (AC2): broker MQTT para dispositivos IoT
   mosquitto:
     image: eclipse-mosquitto:2
-    container_name: gamificacao-mosquitto
     restart: unless-stopped
     ports:
       - "1883:1883"
@@ -104,10 +133,9 @@ services:
     networks:
       - app_net
 
-  # Desafio 6: observabilidade
+  # Desafio 6 (AC2): observabilidade
   prometheus:
     image: prom/prometheus:v2.53.0
-    container_name: gamificacao-prometheus
     restart: unless-stopped
     volumes:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -118,7 +146,6 @@ services:
 
   grafana:
     image: grafana/grafana:11.1.0
-    container_name: gamificacao-grafana
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
@@ -126,16 +153,17 @@ services:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "3000:3000"
+      - "3001:3000"
     depends_on:
       - prometheus
     networks:
       - app_net
 
 volumes:
-  mosquitto_data:
   postgres_data:
   pgadmin_data:
+  rabbitmq_data:
+  mosquitto_data:
 
 networks:
   app_net:

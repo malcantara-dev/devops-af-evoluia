@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        servico: [core]
+        servico: [core, gateway]
 
     steps:
       - name: Baixar o codigo do repositorio
