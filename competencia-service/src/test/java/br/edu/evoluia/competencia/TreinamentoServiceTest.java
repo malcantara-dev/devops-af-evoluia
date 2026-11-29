@@ -41,6 +41,20 @@ class TreinamentoServiceTest {
         public List<SolicitacaoTreinamento> aguardandoPublicacao() {
             return itens.values().stream().filter(SolicitacaoTreinamento::aguardandoPublicacao).toList();
         }
+
+        public void registrarTentativa(UUID id, Instant agora) {
+            itens.get(id).registrarTentativaDePublicacao(agora);
+        }
+
+        public boolean marcarNaFila(UUID id, Instant agora) {
+            boolean recebida = itens.get(id).aguardandoPublicacao();
+            itens.get(id).marcarNaFila(agora);
+            return recebida;
+        }
+
+        public void salvarAndamento(SolicitacaoTreinamento s) {
+            itens.put(s.getId(), s);
+        }
     }
 
     /** Broker que pode ser "desligado" no meio do teste. */
