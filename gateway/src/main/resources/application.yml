@@ -18,7 +18,7 @@ spring:
             - id: competencia
               uri: ${COMPETENCIA_URL:http://localhost:8082}
               predicates:
-                - Path=/api/competencias/**
+                - Path=/api/competencias/**,/api/treinamentos,/api/treinamentos/**
 
 management:
   endpoints:
