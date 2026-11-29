@@ -35,3 +35,26 @@ jobs:
           name: relatorio-${{ matrix.servico }}-${{ github.run_number }}
           path: ${{ matrix.servico }}/target/surefire-reports/
           if-no-files-found: ignore
+
+  python:
+    name: Testes ${{ matrix.servico }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        servico: [ia-service, ml-service]
+
+    steps:
+      - name: Baixar o codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar o Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Rodar os testes
+        working-directory: ${{ matrix.servico }}
+        run: |
+          pip install -q -r requirements-dev.txt
+          pytest -q

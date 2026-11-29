@@ -93,6 +93,21 @@ services:
     networks:
       - app_net
 
+  # RF02: classificacao do nivel de competencia (FastAPI + scikit-learn)
+  ml-service:
+    build: ./ml-service
+    restart: unless-stopped
+    volumes:
+      - ml_models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - app_net
+
   # Broker de mensagens: notificacoes (AC2) e treinamento de modelos (AF)
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -164,6 +179,7 @@ volumes:
   pgadmin_data:
   rabbitmq_data:
   mosquitto_data:
+  ml_models:
 
 networks:
   app_net:
