@@ -58,9 +58,11 @@ services:
       JAVA_OPTS: "-Xms64m -Xmx256m"
       CORE_URL: http://core:8080
       COMPETENCIA_URL: http://competencia-service:8082
+      ORIENTACAO_URL: http://orientacao-service:8083
     depends_on:
       - core
       - competencia-service
+      - orientacao-service
     ports:
       - "8080:8080"
     networks:
@@ -89,10 +91,35 @@ services:
     networks:
       - app_net
 
-  # Desafio 3 (AC2): fronteira de IA em Python
+  # RF03/RF04: orientacao com RAG e agentes (Spring Boot + Spring AI -> Gemini via API compativel OpenAI)
+  orientacao-service:
+    build: ./orientacao-service
+    restart: unless-stopped
+    depends_on:
+      ia-service:
+        condition: service_healthy
+    environment:
+      JAVA_OPTS: "-Xms64m -Xmx384m"
+      CORE_URL: http://core:8080
+      COMPETENCIA_URL: http://competencia-service:8082
+      IA_SERVICE_URL: http://ia-service:8000
+      # A chave fica so no arquivo .env (fora do git). Sem chave o servico responde em FALLBACK.
+      LLM_API_KEY: ${LLM_API_KEY:-sem-chave}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      LLM_MODEL: ${LLM_MODEL:-gemini-flash-lite-latest}
+    networks:
+      - app_net
+
+  # Desafio 3 (AC2) + AF: recomendacao legada, assistente e recuperacao de documentos do RAG (BM25)
   ia-service:
     build: ./ia-service
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
     networks:
       - app_net
 

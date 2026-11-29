@@ -19,6 +19,6 @@ class RotasGatewayTest {
     @Test
     void registraAsRotasDosServicos() {
         List<String> ids = rotas.getRoutes().map(Route::getId).collectList().block();
-        assertThat(ids).contains("core", "competencia");
+        assertThat(ids).contains("core", "competencia", "orientacao");
     }
 }
