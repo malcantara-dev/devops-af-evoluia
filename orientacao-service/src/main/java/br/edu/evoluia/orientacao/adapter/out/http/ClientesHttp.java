@@ -1,5 +1,6 @@
 package br.edu.evoluia.orientacao.adapter.out.http;
 
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
@@ -13,6 +14,7 @@ final class ClientesHttp {
         SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(Math.min(timeoutMs, 1000));
         fabrica.setReadTimeout(timeoutMs);
-        return RestClient.builder().baseUrl(baseUrl).requestFactory(fabrica).build();
+        // Buffering: envia o corpo com Content-Length (sem chunked), aceito por qualquer servidor HTTP.
+        return RestClient.builder().baseUrl(baseUrl).requestFactory(new BufferingClientHttpRequestFactory(fabrica)).build();
     }
 }

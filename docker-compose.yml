@@ -96,10 +96,15 @@ services:
     build: ./orientacao-service
     restart: unless-stopped
     depends_on:
+      postgres:
+        condition: service_healthy
       ia-service:
         condition: service_healthy
     environment:
       JAVA_OPTS: "-Xms64m -Xmx384m"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gamificacao_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
       CORE_URL: http://core:8080
       COMPETENCIA_URL: http://competencia-service:8082
       IA_SERVICE_URL: http://ia-service:8000
