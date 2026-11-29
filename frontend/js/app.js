@@ -7,7 +7,8 @@ const ABAS = [
     { id: 'competencias', titulo: 'Avaliação de competências' },
     { id: 'treinamentos', titulo: 'Treinamentos do modelo', gestor: true },
     { id: 'recomendacao', titulo: 'Recomendação (RAG)' },
-    { id: 'agente', titulo: 'Agente de orientação' }
+    { id: 'agente', titulo: 'Agente de orientação' },
+    { id: 'auditoria', titulo: 'Auditoria dos agentes', gestor: true }
 ];
 
 const app = createApp({
@@ -35,4 +36,5 @@ app.component('competencias', Competencias);
 app.component('treinamentos', Treinamentos);
 app.component('recomendacao', Recomendacao);
 app.component('agente', Agente);
+app.component('auditoria', Auditoria);
 app.mount('#app');

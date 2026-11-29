@@ -28,23 +28,25 @@ public class TreinamentoController {
         this.casoDeUso = casoDeUso;
     }
 
-    public record PedidoTreinamento(String solicitante, String motivo) {
+    public record PedidoTreinamento(String motivo) {
     }
 
+    /** RNF03: so o gestor pede treino; o solicitante vem do token, nao do corpo da requisicao. */
     @PostMapping
-    public ResponseEntity<SolicitacaoTreinamento> solicitar(@RequestBody PedidoTreinamento pedido) {
-        String solicitante = pedido.solicitante() == null || pedido.solicitante().isBlank()
-                ? "anonimo" : pedido.solicitante();
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(casoDeUso.solicitar(solicitante, pedido.motivo()));
+    public ResponseEntity<SolicitacaoTreinamento> solicitar(Identidade identidade, @RequestBody PedidoTreinamento pedido) {
+        identidade.exigirGestor();
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(casoDeUso.solicitar(identidade.login(), pedido.motivo()));
     }
 
     @GetMapping
-    public List<SolicitacaoTreinamento> listar() {
+    public List<SolicitacaoTreinamento> listar(Identidade identidade) {
+        identidade.exigirGestor();
         return casoDeUso.listar();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SolicitacaoTreinamento> buscar(@PathVariable UUID id) {
+    public ResponseEntity<SolicitacaoTreinamento> buscar(Identidade identidade, @PathVariable UUID id) {
+        identidade.exigirGestor();
         return ResponseEntity.of(casoDeUso.buscar(id));
     }
 }

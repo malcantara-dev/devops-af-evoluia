@@ -25,16 +25,23 @@ class TreinamentoApiTest {
 
     @Test
     void aceitaOPedidoMesmoComBrokerEMlForaDoAr() throws Exception {
-        String corpo = mvc.perform(post("/api/treinamentos").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"solicitante\":\"gestor\",\"motivo\":\"novas avaliacoes\"}"))
+        String corpo = mvc.perform(post("/api/treinamentos").headers(Cabecalhos.gestor())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"novas avaliacoes\"}"))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("RECEBIDA"))
                 .andReturn().getResponse().getContentAsString();
 
         String id = corpo.replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
-        mvc.perform(get("/api/treinamentos/" + id))
+        mvc.perform(get("/api/treinamentos/" + id).headers(Cabecalhos.gestor()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.solicitante").value("gestor"))
                 .andExpect(jsonPath("$.tentativasDePublicacao").value(1));
+    }
+
+    @Test
+    void colaboradorNaoSolicitaTreinamento() throws Exception {
+        mvc.perform(post("/api/treinamentos").headers(Cabecalhos.colaborador(1))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"x\"}"))
+                .andExpect(status().isForbidden());
     }
 }

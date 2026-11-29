@@ -43,13 +43,13 @@ class AcompanhamentoApiTest {
 
         listener.aoReceber(new EventoMensagem(id, "EM_TREINAMENTO", 10, "Carregando o dataset", null, null, null,
                 null, "2026-12-01T10:00:01Z"));
-        mvc.perform(get("/api/treinamentos/" + id))
+        mvc.perform(get("/api/treinamentos/" + id).headers(Cabecalhos.gestor()))
                 .andExpect(jsonPath("$.status").value("EM_TREINAMENTO"))
                 .andExpect(jsonPath("$.progresso").value(10));
 
         listener.aoReceber(new EventoMensagem(id, "CONCLUIDA", 100, "Modelo publicado", "v20261201100003", 0.84,
                 0.83, null, "2026-12-01T10:00:03Z"));
-        mvc.perform(get("/api/treinamentos/" + id))
+        mvc.perform(get("/api/treinamentos/" + id).headers(Cabecalhos.gestor()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CONCLUIDA"))
                 .andExpect(jsonPath("$.versaoModelo").value("v20261201100003"))

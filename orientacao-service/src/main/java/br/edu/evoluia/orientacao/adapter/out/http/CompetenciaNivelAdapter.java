@@ -32,7 +32,9 @@ public class CompetenciaNivelAdapter implements NivelCompetenciaPort {
     @SuppressWarnings("unchecked")
     public Optional<String> nivelAtual(Long colaboradorId) {
         try {
+            // Chamada interna (leste-oeste): se identifica como servico; o usuario ja foi autorizado aqui.
             Map<String, Object> resultado = http.get().uri("/api/competencias/colaboradores/{id}/nivel", colaboradorId)
+                    .header("X-Usuario-Login", "orientacao-service").header("X-Usuario-Papel", "SERVICO")
                     .retrieve().body(Map.class);
             if (resultado == null || !(resultado.get("classificacao") instanceof Map<?, ?> classificacao)) {
                 return Optional.empty();
