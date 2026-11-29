@@ -20,7 +20,7 @@ public class PoliticaDeConsentimento {
                     + ferramenta.escopo().descricao());
         }
         if (ferramenta.alteraDados()) {
-            return new Resultado(Decisao.PRECISA_APROVACAO, "Acao altera dados: aguarda a aprovacao do colaborador");
+            return new Resultado(Decisao.PRECISA_APROVACAO, "Ação altera dados: aguarda a aprovação do colaborador");
         }
         return new Resultado(Decisao.PERMITIDA, "Leitura autorizada pelo colaborador");
     }

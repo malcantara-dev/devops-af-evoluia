@@ -88,7 +88,7 @@ class RecomendacaoServiceTest {
 
         assertThat(r.modo()).isEqualTo(ModoGeracao.FALLBACK);
         assertThat(r.cursos()).extracting("cursoId").doesNotContain(999L);
-        assertThat(r.observacao()).contains("sem cursos validos");
+        assertThat(r.observacao()).contains("sem cursos válidos");
     }
 
     @Test
@@ -108,7 +108,7 @@ class RecomendacaoServiceTest {
         assertThat(r.modo()).isEqualTo(ModoGeracao.FALLBACK);
         assertThat(r.nivel()).isEqualTo("NAO_AVALIADO");
         assertThat(r.cursos()).isNotEmpty();
-        assertThat(r.observacao()).contains("indisponivel");
+        assertThat(r.observacao()).contains("indisponível");
     }
 
     @Test
@@ -116,6 +116,6 @@ class RecomendacaoServiceTest {
         Recomendacao r = servico(new LlmFalso(true, null), List.of(), "AVANCADO").recomendar(3L, "culinaria");
 
         assertThat(r.cursos()).isEmpty();
-        assertThat(r.resumo()).contains("Nao encontrei");
+        assertThat(r.resumo()).contains("Não encontrei");
     }
 }
