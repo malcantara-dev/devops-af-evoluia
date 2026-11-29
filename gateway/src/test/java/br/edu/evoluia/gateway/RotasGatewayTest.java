@@ -17,8 +17,8 @@ class RotasGatewayTest {
     private RouteLocator rotas;
 
     @Test
-    void registraARotaDoCore() {
+    void registraAsRotasDosServicos() {
         List<String> ids = rotas.getRoutes().map(Route::getId).collectList().block();
-        assertThat(ids).contains("core");
+        assertThat(ids).contains("core", "competencia");
     }
 }
