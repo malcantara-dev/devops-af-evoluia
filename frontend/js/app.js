@@ -3,7 +3,8 @@ const { createApp } = Vue;
 // Cada requisito da AF entra como um modulo (componente) proprio e uma aba nesta lista.
 const ABAS = [
     { id: 'cadastros', titulo: 'Colaboradores e cursos' },
-    { id: 'competencias', titulo: 'Avaliação de competências' }
+    { id: 'competencias', titulo: 'Avaliação de competências' },
+    { id: 'treinamentos', titulo: 'Treinamentos do modelo' }
 ];
 
 const app = createApp({
@@ -25,4 +26,5 @@ const app = createApp({
 
 app.component('cadastros', Cadastros);
 app.component('competencias', Competencias);
+app.component('treinamentos', Treinamentos);
 app.mount('#app');
