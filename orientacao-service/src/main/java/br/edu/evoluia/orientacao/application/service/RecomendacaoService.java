@@ -57,11 +57,11 @@ public class RecomendacaoService implements RecomendarCursosUseCase {
 
         if (trechos.isEmpty()) {
             return new Recomendacao(colaboradorId, nivel, objetivoLimpo,
-                    "Nao encontrei nos documentos institucionais informacao suficiente para recomendar cursos.",
+                    "Não encontrei nos documentos institucionais informação suficiente para recomendar cursos.",
                     List.of(), List.of(), ModoGeracao.FALLBACK, "Nenhum trecho relevante recuperado");
         }
 
-        String observacao = "LLM nao configurado (defina LLM_API_KEY): recomendacao extrativa dos documentos";
+        String observacao = "LLM não configurado (defina LLM_API_KEY): recomendação extrativa dos documentos";
         if (llm.disponivel()) {
             var resposta = llm.gerar(PromptsDeOrientacao.SISTEMA_RECOMENDACAO,
                     PromptsDeOrientacao.pedidoDeRecomendacao(nivel, objetivoLimpo, cursos, trechos), RespostaLlm.class);
@@ -71,9 +71,9 @@ public class RecomendacaoService implements RecomendarCursosUseCase {
                     return new Recomendacao(colaboradorId, nivel, objetivoLimpo, resposta.get().resumo(), validos,
                             trechos, ModoGeracao.LLM, null);
                 }
-                observacao = "Resposta do LLM sem cursos validos do catalogo: recomendacao extrativa dos documentos";
+                observacao = "Resposta do LLM sem cursos válidos do catálogo: recomendação extrativa dos documentos";
             } else {
-                observacao = "LLM indisponivel no momento: recomendacao extrativa dos documentos";
+                observacao = "LLM indisponível no momento: recomendação extrativa dos documentos";
             }
         }
         return extrativa(colaboradorId, nivel, objetivoLimpo, cursos, trechos, observacao);
@@ -120,16 +120,16 @@ public class RecomendacaoService implements RecomendarCursosUseCase {
                 if (escolhidos.size() < MAXIMO_DE_CURSOS && !escolhidos.containsKey(curso.id())
                         && curso.citadoEm(trecho.texto())) {
                     escolhidos.put(curso.id(), new CursoRecomendado(curso.id(), curso.titulo(),
-                            "Indicado em \"" + trecho.titulo() + "\" (secao " + trecho.secao() + ")",
+                            "Indicado em \"" + trecho.titulo() + "\" (seção " + trecho.secao() + ")",
                             List.of(trecho.referencia())));
                 }
             }
         }
         List<CursoRecomendado> lista = new ArrayList<>(escolhidos.values());
         String resumo = lista.isEmpty()
-                ? "Os documentos recuperados nao citam cursos do catalogo para este objetivo."
-                : "Para o nivel " + nivel + ", os documentos institucionais indicam " + lista.size()
-                  + " curso(s) do catalogo, na ordem de relevancia dos trechos recuperados.";
+                ? "Os documentos recuperados não citam cursos do catálogo para este objetivo."
+                : "Para o nível " + nivel + ", os documentos institucionais indicam " + lista.size()
+                  + " curso(s) do catálogo, na ordem de relevância dos trechos recuperados.";
         return new Recomendacao(colaboradorId, nivel, objetivo, resumo, lista, trechos, ModoGeracao.FALLBACK, observacao);
     }
 }

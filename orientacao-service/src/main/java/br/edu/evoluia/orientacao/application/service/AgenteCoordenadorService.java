@@ -79,10 +79,10 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
         // Agente de DIAGNOSTICO
         String nivel = ler(quem, sessao, Ferramenta.CONSULTAR_NIVEL_COMPETENCIA, Map.of(),
                 "Entender o ponto de partida do colaborador",
-                () -> niveis.nivelAtual(colaboradorId).orElse("NAO_AVALIADO"), n -> "Nivel atual: " + n);
+                () -> niveis.nivelAtual(colaboradorId).orElse("NAO_AVALIADO"), n -> "Nível atual: " + n);
         List<MatriculaAtual> atuais = ler(quem, sessao, Ferramenta.CONSULTAR_MATRICULAS, Map.of(),
-                "Evitar recomendar o que ja esta em andamento",
-                () -> matriculas.listar(colaboradorId), m -> m.size() + " matricula(s) encontrada(s)");
+                "Evitar recomendar o que já está em andamento",
+                () -> matriculas.listar(colaboradorId), m -> m.size() + " matrícula(s) encontrada(s)");
 
         // Agente de RECOMENDACAO
         Recomendacao recomendacao = ler(quem, sessao, Ferramenta.RECOMENDAR_CURSOS_RAG, Map.of("objetivo", sessao.getObjetivo()),
@@ -209,7 +209,7 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
             case MATRICULAR_EM_CURSO -> {
                 MatriculaAtual m = matriculas.matricular(sessao.getColaboradorId(),
                         Long.valueOf(passo.getArgumentos().get("cursoId")));
-                yield "Matricula #" + m.id() + " criada em " + m.cursoTitulo();
+                yield "Matrícula #" + m.id() + " criada em " + m.cursoTitulo();
             }
             case AGENDAR_ACOMPANHAMENTO -> {
                 Acompanhamento a = repositorio.salvarAcompanhamento(new Acompanhamento(UUID.randomUUID(),
@@ -266,9 +266,9 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
                     "Primeiro curso recomendado pelos documentos institucionais"));
         }
         String meta = primeiro.map(c -> "Concluir " + c.titulo() + " em 30 dias, estudando 4 horas por semana")
-                .orElse("Refazer a avaliacao de competencias e definir a trilha do semestre");
+                .orElse("Refazer a avaliação de competências e definir a trilha do semestre");
         acoes.add(new PlanoDeAcoes.AcaoProposta("AGENDAR_ACOMPANHAMENTO", null, DIAS_PADRAO_CHECKIN, meta,
-                "O guia de acompanhamento preve check-in a cada 14 dias"));
+                "O guia de acompanhamento prevê check-in a cada 14 dias"));
         return acoes;
     }
 
@@ -281,8 +281,8 @@ public class AgenteCoordenadorService implements OrientarComAgenteUseCase {
         long pendentes = sessao.getPassos().stream().filter(PassoPlano::aguardandoAprovacao).count();
         String cursos = candidatos.isEmpty() ? "nenhum curso novo"
                 : candidatos.stream().map(CursoRecomendado::titulo).collect(Collectors.joining(", "));
-        return "Nivel considerado: " + (nivel == null ? "nao consultado" : nivel) + ". Pelos documentos institucionais, "
-                + "o caminho indicado e: " + cursos + ". Preparei " + pendentes
-                + " acao(oes) que so acontecem se voce aprovar.";
+        return "Nível considerado: " + (nivel == null ? "não consultado" : nivel) + ". Pelos documentos institucionais, "
+                + "o caminho indicado é: " + cursos + ". Preparei " + pendentes
+                + " ação(ões) que só acontecem se você aprovar.";
     }
 }
