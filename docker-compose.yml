@@ -104,12 +104,15 @@ services:
         condition: service_healthy
       ml-service:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     environment:
       JAVA_OPTS: "-Xms64m -Xmx320m"
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gamificacao_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       ML_URL: http://ml-service:8000
+      SPRING_RABBITMQ_HOST: rabbitmq
     networks:
       - app_net
 
@@ -125,6 +128,25 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+    networks:
+      - app_net
+
+  # RNF02: worker que consome ml.treinamento.solicitacoes e publica a nova versao do modelo
+  ml-worker:
+    build:
+      context: ./ml-service
+      dockerfile: worker.Dockerfile
+    restart: unless-stopped
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      TREINO_PAUSA_SEGUNDOS: "2"
+    volumes:
+      - ml_models:/models
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
     networks:
       - app_net
 
