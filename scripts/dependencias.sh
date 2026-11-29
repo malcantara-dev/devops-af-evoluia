@@ -11,6 +11,8 @@ PREFIXO="${2:?informe o prefixo (antes ou depois)}"
 BASE="org.example.grupo_7_praticaatdd"
 
 mkdir -p "$SAIDA"
+SAIDA="$(cd "$SAIDA" && pwd)"
+cd "$(dirname "$0")/../core"
 ./mvnw -B -q compile
 
 {

@@ -1,4 +1,4 @@
-// Pipeline do Core (Desafio 6). O ia-service tem o seu proprio: ia-service/Jenkinsfile.
+// Pipeline do Core (Desafio 6). Na AF o Core mora em core/ e cada servico tem o seu pipeline.
 pipeline {
     agent any
 
@@ -20,11 +20,11 @@ pipeline {
 
         stage('Testes') {
             steps {
-                sh 'chmod +x mvnw && ./mvnw -B test'
+                dir('core') { sh 'chmod +x mvnw && ./mvnw -B test' }
             }
             post {
                 always {
-                    junit 'target/surefire-reports/*.xml'
+                    junit 'core/target/surefire-reports/*.xml'
                 }
             }
         }
@@ -33,19 +33,18 @@ pipeline {
         // aqui o JaCoCo exige 90% de linhas no dominio.
         stage('Gate de cobertura') {
             steps {
-                sh './mvnw -B verify -DskipTests=false'
+                dir('core') { sh './mvnw -B verify -DskipTests=false' }
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'target/site/jacoco/**', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'core/target/site/jacoco/**', allowEmptyArchive: true
                 }
             }
         }
 
         stage('Imagem') {
             steps {
-                sh './mvnw -B -q package -DskipTests'
-                sh 'docker build -t gamificacao-core:${BUILD_NUMBER} -t gamificacao-core:latest .'
+                sh 'docker build -t evoluia-core:${BUILD_NUMBER} -t evoluia-core:latest core'
             }
         }
 
@@ -54,7 +53,7 @@ pipeline {
                 branch 'main'
             }
             steps {
-                sh 'docker compose up -d --no-deps --build app'
+                sh 'docker compose up -d --no-deps --build core'
             }
         }
     }
