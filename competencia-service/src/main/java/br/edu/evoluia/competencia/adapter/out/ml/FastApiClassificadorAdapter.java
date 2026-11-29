@@ -26,7 +26,8 @@ public class FastApiClassificadorAdapter implements ClassificadorDeCompetenciaPo
     public FastApiClassificadorAdapter(@Value("${ml.url}") String mlUrl,
                                        @Value("${ml.timeout-ms:1500}") int timeoutMs) {
         SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
-        fabrica.setConnectTimeout(Math.min(timeoutMs, 500));
+        // Sob pico (300 usuarios), a fila de conexoes do ML cresce: a conexao tambem usa o orcamento inteiro.
+        fabrica.setConnectTimeout(timeoutMs);
         fabrica.setReadTimeout(timeoutMs);
         this.http = RestClient.builder().baseUrl(mlUrl).requestFactory(fabrica).build();
     }
