@@ -1,0 +1,48 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: orientacao-service
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: 30s
+  ai:
+    # Spring AI com o starter OpenAI apontado para uma API compativel (no compose: Gemini).
+    # Sem chave o servico sobe normalmente e responde em modo FALLBACK.
+    openai:
+      api-key: ${LLM_API_KEY:sem-chave}
+      base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
+      chat:
+        completions-path: ${LLM_COMPLETIONS_PATH:/chat/completions}
+        options:
+          model: ${LLM_MODEL:gemini-flash-lite-latest}
+          temperature: 0.2
+    model:
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+        max-interval: 3s
+
+servicos:
+  timeout-ms: 3000
+  core:
+    url: ${CORE_URL:http://localhost:8081}
+  competencia:
+    url: ${COMPETENCIA_URL:http://localhost:8082}
+  ia-service:
+    url: ${IA_SERVICE_URL:http://localhost:8000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
