@@ -282,7 +282,7 @@ sequenceDiagram
     alt broker no ar
         MQ-->>CS: confirm -> status NA_FILA
     else broker fora do ar
-        CS-->>CS: fica RECEBIDA; o relay tenta de novo a cada 5 s
+        CS-->>CS: fica RECEBIDA, e o relay tenta de novo a cada 5 s
     end
     CS-->>G: 202 Accepted (na hora)
     Note over MQ,W: ml-worker fora do ar: a mensagem espera na fila durável
